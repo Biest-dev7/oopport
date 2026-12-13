@@ -15,6 +15,11 @@ export class StudyCatalog {
   loadFrom(dataList) {
     const errors = [];
     for (const data of dataList) {
+      if (data === null || typeof data !== 'object') {
+  errors.push('[알 수 없음] 항목이 객체가 아닙니다.');
+  continue;
+}
+
       try {
         this.add(new StudyItem(data));
       } catch (e) {

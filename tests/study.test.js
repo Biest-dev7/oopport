@@ -21,9 +21,9 @@ test('정상: 태그 필터', () => {
   const q = new StudyQuery(); q.toggleTag('JS');
   assert.deepEqual(titles(q.apply(setup().all())), ['Alpha', 'Gamma']);
 });
-test('정상: 검색어 + 최신순', () => {
-  const q = new StudyQuery(); q.setSort('latest');
-  assert.deepEqual(titles(q.apply(setup().all())), ['Beta', 'Gamma', 'Alpha']);
+test('정상: 검색어 + 최신순 (대소문자 무시)', () => {
+  const q = new StudyQuery(); q.setKeyword('JS'); q.setSort('latest');
+  assert.deepEqual(titles(q.apply(setup().all())), ['Gamma', 'Alpha']);
 });
 test('예외: 빈 제목 거부', () => assert.throws(() => make({ title: '  ' }), ValidationError));
 test('예외: 태그 없음 거부', () => assert.throws(() => make({ tags: [] }), ValidationError));
@@ -33,6 +33,10 @@ test('예외: 완료 상태인데 종료일 없음 거부', () =>
   assert.throws(() => make({ status: 'done' }), ValidationError));
 test('예외: 진행 중인데 종료일 있음 거부', () =>
   assert.throws(() => make({ status: 'studying', end: '2026-02' }), ValidationError));
+test('예외: 알 수 없는 상태 거부 (상속 속성 이름 포함)', () =>
+  assert.throws(() => make({ status: 'toString' }), ValidationError));
+test('예외: 지원하지 않는 정렬 기준 거부 (상속 속성 이름 포함)', () =>
+  assert.throws(() => new StudyQuery().setSort('constructor'), ValidationError));
 test('예외: 중복 id 거부 후 크기 유지', () => {
   const c = setup();
   assert.throws(() => c.add(make({ id: '1' })), ValidationError);
@@ -46,6 +50,12 @@ test('예외: loadFrom은 잘못된 항목만 건너뛰고 나머지는 등록',
   ]);
   assert.equal(c.size, 1);
   assert.equal(errors.length, 1);
+});
+test('예외: loadFrom은 null·잘못된 타입 항목도 건너뜀', () => {
+  const c = new StudyCatalog();
+  const errors = c.loadFrom([null, { id: 'a', title: 'A', tags: 'JS', status: 'studying', start: '2026-01' }]);
+  assert.equal(c.size, 0);
+  assert.equal(errors.length, 2);
 });
 test('경계: 검색 결과 없음', () => {
   const q = new StudyQuery(); q.setKeyword('zzz');
@@ -64,14 +74,20 @@ test('상태 유지: 잘못된 정렬 거부 시 기존 기준 유지', () => {
   assert.throws(() => q.setSort('random'), ValidationError);
   assert.equal(q.sortKey, 'title');
 });
-test('상태 유지: apply 후 원본 순서 불변', () => {
-  const c = setup(); const q = new StudyQuery(); q.setSort('title');
-  q.apply(c.all());
-  assert.deepEqual(titles(c.all()), ['Alpha', 'Beta', 'Gamma']);
+test('상태 유지: apply가 입력 배열의 순서를 바꾸지 않음', () => {
+  const items = setup().all();
+  const before = titles(items);
+  const q = new StudyQuery(); q.setSort('latest');
+  q.apply(items);
+  assert.deepEqual(titles(items), before);
 });
 test('상태 유지: all() 결과를 변경해도 원본 불변', () => {
   const c = setup(); c.all().pop();
   assert.equal(c.size, 3);
+});
+test('불변: 생성된 StudyItem은 변경할 수 없음', () => {
+  const item = make();
+  assert.throws(() => { item.title = 'changed'; }, TypeError);
 });
 test('확장: 새 항목 추가가 기존 필터에 즉시 반영', () => {
   const c = setup(); const q = new StudyQuery(); q.toggleTag('CSS');

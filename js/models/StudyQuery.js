@@ -23,7 +23,7 @@ export class StudyQuery {
   }
 
   setSort(key) {
-    if (!(key in COMPARATORS)) throw new ValidationError(`지원하지 않는 정렬 기준입니다: ${key}`);
+    if (!Object.hasOwn(COMPARATORS, key)) throw new ValidationError(`지원하지 않는 정렬 기준입니다: ${key}`);
     this.#sortKey = key; // 검증 통과 후에만 상태 변경
   }
 

@@ -82,7 +82,7 @@
 | M3 | 검색 `zzz` | 0건 + 안내 문구 | 통과 | [m3](docs/m3-empty.png) |
 | M4 | 태그 선택 → 다시 클릭 | 필터링 → 해제 | 통과 | [on](docs/m4-tagon.png), [off](docs/m4-tagoff.png) |
 | M5 | Algorithm + Git/GitHub | 둘 다 가진 항목 없음 → 0건 | 통과 | [m5](docs/m5-tag-and.png) |
-| M6 | 정렬 기준 변경 | 순서 변경 (같은 달은 제목순) | 통과 | [m6](docs/m6-change4.png) |
+| M6 | 정렬 기준을 차례로 변경 | 순서 변경 (같은 달은 제목순) | 통과 | [1](docs/m6-change1.png), [2](docs/m6-change2.png), [3](docs/m6-change3.png), [4](docs/m6-change4.png) |
 | M7 | 검색어·태그·정렬 변경 후 "조건 해제" | 입력창·드롭다운·태그 모두 초기화, 3건 복원 | 통과 | [전](docs/m7-allchange.png), [후](docs/m7-reset.png) |
 | M8 | `studyData.js`에 항목 추가 | 카드·`Test` 태그 자동 생성, 4건 | 통과 | [m8](docs/m8-add.png) |
 | M9 | 제목이 빈 항목 추가 | 콘솔 오류, 해당 항목만 제외, 3건 유지 | 통과 | [m9](docs/m9-console.png) |
